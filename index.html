@@ -349,8 +349,12 @@ function addTransaction() {
 
   document.getElementById("description").value = "";
   document.getElementById("amount").value = "";
+  
+  updateDashboard();
 
-  const currencySelect = document.getElementById("currency");
+  alert("Transaction saved successfully!");
+}
+const currencySelect = document.getElementById("currency");
 
 const savedCurrency = localStorage.getItem("businessCurrency") || "USD";
 
@@ -360,11 +364,6 @@ currencySelect.addEventListener("change", function () {
   localStorage.setItem("businessCurrency", currencySelect.value);
   updateDashboard();
 });
-  updateDashboard();
-
-  alert("Transaction saved successfully!");
-}
-
 updateDashboard();
   </script>
 </body>
