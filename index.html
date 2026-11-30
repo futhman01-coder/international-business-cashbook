@@ -257,9 +257,11 @@ let transactions = JSON.parse(
 );
 
 function formatMoney(amount) {
+  const currency = document.getElementById("currency").value;
+
   return new Intl.NumberFormat("en-US", {
     style: "currency",
-    currency: "USD"
+    currency: currency
   }).format(amount);
 }
 
@@ -348,6 +350,16 @@ function addTransaction() {
   document.getElementById("description").value = "";
   document.getElementById("amount").value = "";
 
+  const currencySelect = document.getElementById("currency");
+
+const savedCurrency = localStorage.getItem("businessCurrency") || "USD";
+
+currencySelect.value = savedCurrency;
+
+currencySelect.addEventListener("change", function () {
+  localStorage.setItem("businessCurrency", currencySelect.value);
+  updateDashboard();
+});
   updateDashboard();
 
   alert("Transaction saved successfully!");
