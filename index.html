@@ -323,6 +323,55 @@ function updateDashboard() {
     let actionCell = document.createElement("td");
     actionCell.style.padding = "10px";
 
+    let editButton = document.createElement("button");
+editButton.textContent = "Edit";
+editButton.style.background = "#173b68";
+editButton.style.color = "white";
+
+editButton.onclick = function () {
+  let newDescription = prompt(
+    "Edit transaction description:",
+    transaction.description
+  );
+
+  if (newDescription === null) return;
+
+  let newAmount = prompt(
+    "Edit transaction amount:",
+    transaction.amount
+  );
+
+  if (newAmount === null) return;
+
+  let newDate = prompt(
+    "Edit transaction date (YYYY-MM-DD):",
+    transaction.date
+  );
+
+  if (newDate === null) return;
+
+  newAmount = Number(newAmount);
+
+  if (!newDescription.trim() || !Number.isFinite(newAmount) || newAmount <= 0 || !newDate) {
+    alert("Please enter valid transaction details.");
+    return;
+  }
+
+  transaction.description = newDescription.trim();
+  transaction.amount = newAmount;
+  transaction.date = newDate;
+
+  localStorage.setItem(
+    "businessTransactions",
+    JSON.stringify(transactions)
+  );
+
+  updateDashboard();
+  alert("Transaction updated successfully!");
+};
+
+actionCell.appendChild(editButton);
+
     let deleteButton = document.createElement("button");
     deleteButton.textContent = "Delete";
     deleteButton.style.background = "#c0392b";
