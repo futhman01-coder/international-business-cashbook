@@ -250,6 +250,26 @@ table {
     </button>
   </div>
   </section>
+  
+<section class="section">
+  <div class="card">
+    <h2>Financial Reports</h2>
+    <p>Understand your income and spending by category.</p>
+
+    <h3>Income by Category</h3>
+    <div id="incomeCategoryReport">
+      No income data available yet.
+    </div>
+
+    <hr style="margin:18px 0;">
+
+    <h3>Expenses by Category</h3>
+    <div id="expenseCategoryReport">
+      No expense data available yet.
+    </div>
+  </div>
+</section>
+  
   <section class="section">
   <div class="card">
     <h2>Transaction History</h2>
@@ -317,6 +337,61 @@ function updateDashboard() {
 
   document.getElementById("balance").textContent =
     formatMoney(profit);
+
+      let incomeCategories = {};
+  let expenseCategories = {};
+
+  transactions.forEach(transaction => {
+    let category = transaction.category || "other";
+
+    if (transaction.type === "income") {
+      incomeCategories[category] =
+        (incomeCategories[category] || 0) + transaction.amount;
+    } else {
+      expenseCategories[category] =
+        (expenseCategories[category] || 0) + transaction.amount;
+    }
+  });
+
+  let incomeReport = document.getElementById("incomeCategoryReport");
+  let expenseReport = document.getElementById("expenseCategoryReport");
+
+  let categoryLabels = {
+    sales: "Sales",
+    services: "Services",
+    stock: "Stock Purchases",
+    rent: "Rent",
+    transport: "Transportation",
+    salaries: "Salaries",
+    utilities: "Utilities",
+    marketing: "Marketing",
+    other: "Other / Uncategorized"
+  };
+
+  incomeReport.innerHTML = "";
+  expenseReport.innerHTML = "";
+
+  if (Object.keys(incomeCategories).length === 0) {
+    incomeReport.textContent = "No income data available yet.";
+  } else {
+    Object.entries(incomeCategories).forEach(([category, amount]) => {
+      let item = document.createElement("p");
+      item.textContent =
+        (categoryLabels[category] || category) + ": " + formatMoney(amount);
+      incomeReport.appendChild(item);
+    });
+  }
+
+  if (Object.keys(expenseCategories).length === 0) {
+    expenseReport.textContent = "No expense data available yet.";
+  } else {
+    Object.entries(expenseCategories).forEach(([category, amount]) => {
+      let item = document.createElement("p");
+      item.textContent =
+        (categoryLabels[category] || category) + ": " + formatMoney(amount);
+      expenseReport.appendChild(item);
+    });
+    }
 
   let list = document.getElementById("transactionList");
   list.innerHTML = "";
