@@ -255,6 +255,27 @@ table {
   <div class="card">
     <h2>Financial Reports</h2>
     <p>Understand your income and spending by category.</p>
+    <h3>Report Period</h3>
+
+<label for="reportStartDate">Start Date</label>
+<input type="date" id="reportStartDate">
+
+<label for="reportEndDate">End Date</label>
+<input type="date" id="reportEndDate">
+
+<button onclick="generateDateReport()">
+  Generate Report
+</button>
+
+<button onclick="resetDateReport()">
+  Show All Transactions
+</button>
+
+<div id="dateReport" style="margin-top:15px;">
+  Select dates to generate a financial report.
+</div>
+
+<hr style="margin:18px 0;">
 
     <h3>Income by Category</h3>
     <div id="incomeCategoryReport">
@@ -533,6 +554,64 @@ row.appendChild(actionCell);
 list.appendChild(row);
   });
 }
+
+    function generateDateReport() {
+  let startDate = document.getElementById("reportStartDate").value;
+  let endDate = document.getElementById("reportEndDate").value;
+  let report = document.getElementById("dateReport");
+
+  if (!startDate || !endDate) {
+    alert("Please select both start and end dates.");
+    return;
+  }
+
+  if (startDate > endDate) {
+    alert("Start date cannot be after end date.");
+    return;
+  }
+
+  let filteredTransactions = transactions.filter(transaction =>
+    transaction.date >= startDate &&
+    transaction.date <= endDate
+  );
+
+  let income = 0;
+  let expenses = 0;
+
+  filteredTransactions.forEach(transaction => {
+    if (transaction.type === "income") {
+      income += transaction.amount;
+    } else {
+      expenses += transaction.amount;
+    }
+  });
+
+  let profit = income - expenses;
+
+  report.innerHTML = "";
+
+  let summary = [
+    ["Period", startDate + " to " + endDate],
+    ["Transactions", filteredTransactions.length],
+    ["Income", formatMoney(income)],
+    ["Expenses", formatMoney(expenses)],
+    ["Net Profit", formatMoney(profit)]
+  ];
+
+  summary.forEach(([label, value]) => {
+    let item = document.createElement("p");
+    item.textContent = label + ": " + value;
+    report.appendChild(item);
+  });
+}
+
+function resetDateReport() {
+  document.getElementById("reportStartDate").value = "";
+  document.getElementById("reportEndDate").value = "";
+
+  document.getElementById("dateReport").textContent =
+    "Select dates to generate a financial report.";
+    }
 
 function addTransaction() {
   let type = document.getElementById("type").value;
