@@ -275,6 +275,10 @@ table {
   Download Financial Report (CSV)
     </button>
 
+    <button onclick="exportFinancialReportPDF()">
+  Download Financial Report (PDF)
+    </button>
+
 <div id="dateReport" style="margin-top:15px;">
   Select dates to generate a financial report.
 </div>
@@ -687,6 +691,230 @@ function resetDateReport() {
     URL.revokeObjectURL(url);
   }, 1000);
     }
+
+    
+function exportFinancialReportPDF() {
+  let startDate = document.getElementById("reportStartDate").value;
+  let endDate = document.getElementById("reportEndDate").value;
+
+  let filteredTransactions = transactions;
+
+  if (startDate || endDate) {
+    if (!startDate || !endDate) {
+      alert("Please select both start and end dates, or clear both dates.");
+      return;
+    }
+
+    if (startDate > endDate) {
+      alert("Start date cannot be after end date.");
+      return;
+    }
+
+    filteredTransactions = transactions.filter(transaction =>
+      transaction.date >= startDate &&
+      transaction.date <= endDate
+    );
+  }
+
+  if (filteredTransactions.length === 0) {
+    alert("There are no transactions to include in the report.");
+    return;
+  }
+
+  let income = 0;
+  let expenses = 0;
+
+  filteredTransactions.forEach(transaction => {
+    let amount = Number(transaction.amount);
+
+    if (transaction.type === "income") {
+      income += amount;
+    } else {
+      expenses += amount;
+    }
+  });
+
+  let profit = income - expenses;
+
+  function escapeHTML(value) {
+    return String(value).replace(/[&<>"']/g, character => ({
+      "&": "&amp;",
+      "<": "&lt;",
+      ">": "&gt;",
+      '"': "&quot;",
+      "'": "&#39;"
+    })[character]);
+  }
+
+  let rows = filteredTransactions.map(transaction => `
+    <tr>
+      <td>${escapeHTML(transaction.date)}</td>
+      <td>${escapeHTML(transaction.description)}</td>
+      <td>${escapeHTML(transaction.type)}</td>
+      <td>${escapeHTML(transaction.category || "Uncategorized")}</td>
+      <td>${escapeHTML(formatMoney(Number(transaction.amount)))}</td>
+    </tr>
+  `).join("");
+
+  let period = startDate && endDate
+    ? startDate + " to " + endDate
+    : "All recorded transactions";
+
+  let printWindow = window.open("", "_blank");
+
+  if (!printWindow) {
+    alert("Please allow pop-ups in your browser to create the PDF report.");
+    return;
+  }
+
+  printWindow.document.open();
+
+  printWindow.document.write(`
+    <!DOCTYPE html>
+    <html>
+    <head>
+      <title>Business Financial Report</title>
+      <meta name="viewport" content="width=device-width, initial-scale=1">
+      <style>
+        body {
+          font-family: Arial, sans-serif;
+          color: #263445;
+          padding: 25px;
+        }
+
+        h1 {
+          color: #173b68;
+          text-align: center;
+        }
+
+        .subtitle {
+          text-align: center;
+          color: #64748b;
+        }
+
+        .summary {
+          display: flex;
+          flex-wrap: wrap;
+          gap: 12px;
+          margin: 25px 0;
+        }
+
+        .summary div {
+          flex: 1;
+          min-width: 130px;
+          padding: 12px;
+          background: #f3f6fa;
+          border-radius: 8px;
+        }
+
+        .summary p {
+          margin: 5px 0;
+          color: #64748b;
+        }
+
+        .summary strong {
+          color: #173b68;
+          font-size: 17px;
+        }
+
+        table {
+          width: 100%;
+          border-collapse: collapse;
+          margin-top: 20px;
+          font-size: 12px;
+        }
+
+        th {
+          background: #173b68;
+          color: white;
+        }
+
+        th, td {
+          border: 1px solid #d7dee8;
+          padding: 9px;
+          text-align: left;
+          overflow-wrap: anywhere;
+        }
+
+        tr:nth-child(even) {
+          background: #f3f6fa;
+        }
+
+        .footer {
+          margin-top: 30px;
+          text-align: center;
+          color: #64748b;
+          font-size: 11px;
+        }
+
+        @media print {
+          body {
+            padding: 0;
+          }
+
+          .summary div {
+            break-inside: avoid;
+          }
+
+          tr {
+            break-inside: avoid;
+          }
+        }
+      </style>
+    </head>
+    <body>
+      <h1>Business Financial Report</h1>
+      <p class="subtitle">Report Period: ${escapeHTML(period)}</p>
+      <p class="subtitle">Total Transactions: ${filteredTransactions.length}</p>
+
+      <div class="summary">
+        <div>
+          <p>Total Income</p>
+          <strong>${escapeHTML(formatMoney(income))}</strong>
+        </div>
+
+        <div>
+          <p>Total Expenses</p>
+          <strong>${escapeHTML(formatMoney(expenses))}</strong>
+        </div>
+
+        <div>
+          <p>Net Profit</p>
+          <strong>${escapeHTML(formatMoney(profit))}</strong>
+        </div>
+      </div>
+
+      <h3>Transaction Details</h3>
+
+      <table>
+        <thead>
+          <tr>
+            <th>Date</th>
+            <th>Description</th>
+            <th>Type</th>
+            <th>Category</th>
+            <th>Amount</th>
+          </tr>
+        </thead>
+        <tbody>
+          ${rows}
+        </tbody>
+      </table>
+
+      <div class="footer">
+        Generated by International Business Cashbook &amp; Profit Tracker
+      </div>
+    </body>
+    </html>
+  `);
+
+  printWindow.document.close();
+
+  printWindow.onload = function() {
+    printWindow.focus();
+    printWindow.print();
+  };
+}
 
 function addTransaction() {
   let type = document.getElementById("type").value;
