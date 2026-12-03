@@ -271,6 +271,10 @@ table {
   Show All Transactions
 </button>
 
+    <button onclick="exportFinancialReport()">
+  Download Financial Report (CSV)
+    </button>
+
 <div id="dateReport" style="margin-top:15px;">
   Select dates to generate a financial report.
 </div>
@@ -611,6 +615,77 @@ function resetDateReport() {
 
   document.getElementById("dateReport").textContent =
     "Select dates to generate a financial report.";
+    }
+
+    function exportFinancialReport() {
+  let startDate = document.getElementById("reportStartDate").value;
+  let endDate = document.getElementById("reportEndDate").value;
+
+  let filteredTransactions = transactions;
+
+  if (startDate || endDate) {
+    if (!startDate || !endDate) {
+      alert("Please select both start and end dates, or clear both dates.");
+      return;
+    }
+
+    if (startDate > endDate) {
+      alert("Start date cannot be after end date.");
+      return;
+    }
+
+    filteredTransactions = transactions.filter(transaction =>
+      transaction.date >= startDate &&
+      transaction.date <= endDate
+    );
+  }
+
+  if (filteredTransactions.length === 0) {
+    alert("There are no transactions to export.");
+    return;
+  }
+
+  let csvRows = [
+    ["Date", "Description", "Type", "Category", "Amount", "Income", "Expense"]
+  ];
+
+  filteredTransactions.forEach(transaction => {
+    let amount = Number(transaction.amount);
+
+    csvRows.push([
+      transaction.date,
+      transaction.description,
+      transaction.type,
+      transaction.category || "Uncategorized",
+      amount,
+      transaction.type === "income" ? amount : 0,
+      transaction.type === "expense" ? amount : 0
+    ]);
+  });
+
+  let csvContent = csvRows.map(row =>
+    row.map(value =>
+      '"' + String(value).replace(/"/g, '""') + '"'
+    ).join(",")
+  ).join("\r\n");
+
+  let blob = new Blob(["\uFEFF" + csvContent], {
+    type: "text/csv;charset=utf-8;"
+  });
+
+  let url = URL.createObjectURL(blob);
+  let link = document.createElement("a");
+
+  link.href = url;
+  link.download = "business-financial-report.csv";
+
+  document.body.appendChild(link);
+  link.click();
+    document.body.removeChild(link);
+
+  setTimeout(() => {
+    URL.revokeObjectURL(url);
+  }, 1000);
     }
 
 function addTransaction() {
