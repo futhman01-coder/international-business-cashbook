@@ -353,6 +353,12 @@ function updateDashboard() {
     }
   });
 
+    let totalIncome = Object.values(incomeCategories)
+    .reduce((total, amount) => total + amount, 0);
+
+  let totalExpenses = Object.values(expenseCategories)
+    .reduce((total, amount) => total + amount, 0);
+
   let incomeReport = document.getElementById("incomeCategoryReport");
   let expenseReport = document.getElementById("expenseCategoryReport");
 
@@ -376,8 +382,11 @@ function updateDashboard() {
   } else {
     Object.entries(incomeCategories).forEach(([category, amount]) => {
       let item = document.createElement("p");
-      item.textContent =
-        (categoryLabels[category] || category) + ": " + formatMoney(amount);
+      let percentage = (amount / totalIncome) * 100;
+
+item.textContent =
+  (categoryLabels[category] || category) + ": " +
+  formatMoney(amount) + " (" + percentage.toFixed(1) + "%)";
       incomeReport.appendChild(item);
     });
   }
@@ -387,8 +396,11 @@ function updateDashboard() {
   } else {
     Object.entries(expenseCategories).forEach(([category, amount]) => {
       let item = document.createElement("p");
-      item.textContent =
-        (categoryLabels[category] || category) + ": " + formatMoney(amount);
+      let percentage = (amount / totalExpenses) * 100;
+
+item.textContent =
+  (categoryLabels[category] || category) + ": " +
+  formatMoney(amount) + " (" + percentage.toFixed(1) + "%)";
       expenseReport.appendChild(item);
     });
     }
