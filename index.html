@@ -298,6 +298,18 @@ table {
     </div>
   </div>
 </section>
+
+  <section class="section">
+  <div class="card">
+    <h2>Monthly Financial Summary</h2>
+
+    <p>Review your business performance month by month.</p>
+
+    <div id="monthlyFinancialSummary">
+      Monthly financial data will appear here.
+    </div>
+  </div>
+  </section>
   
   <section class="section">
   <div class="card">
@@ -453,7 +465,67 @@ item.textContent =
       expenseReport.appendChild(item);
     });
     }
+  let monthlyTotals = {};
 
+  transactions.forEach(transaction => {
+    let month = transaction.date.substring(0, 7);
+
+    if (!monthlyTotals[month]) {
+      monthlyTotals[month] = {
+        income: 0,
+        expenses: 0
+      };
+    }
+
+    if (transaction.type === "income") {
+      monthlyTotals[month].income += Number(transaction.amount);
+    } else {
+      monthlyTotals[month].expenses += Number(transaction.amount);
+    }
+  });
+
+  let monthlyReport = document.getElementById("monthlyFinancialSummary");
+  monthlyReport.innerHTML = "";
+
+  let months = Object.keys(monthlyTotals).sort().reverse();
+
+  if (months.length === 0) {
+    monthlyReport.textContent = "No monthly financial data available yet.";
+  } else {
+    months.forEach(month => {
+      let income = monthlyTotals[month].income;
+      let expenses = monthlyTotals[month].expenses;
+      let profit = income - expenses;
+
+      let item = document.createElement("div");
+      item.style.padding = "12px";
+      item.style.marginBottom = "12px";
+      item.style.background = "#f3f6fa";
+      item.style.borderRadius = "8px";
+
+      let heading = document.createElement("h3");
+      heading.textContent = month;
+      heading.style.color = "#173b68";
+
+      let incomeText = document.createElement("p");
+      incomeText.textContent = "Income: " + formatMoney(income);
+
+      let expenseText = document.createElement("p");
+      expenseText.textContent = "Expenses: " + formatMoney(expenses);
+
+      let profitText = document.createElement("p");
+      profitText.textContent = "Net Profit: " + formatMoney(profit);
+      profitText.style.fontWeight = "bold";
+
+      item.appendChild(heading);
+      item.appendChild(incomeText);
+      item.appendChild(expenseText);
+      item.appendChild(profitText);
+
+      monthlyReport.appendChild(item);
+    });
+    }
+  
   let list = document.getElementById("transactionList");
   list.innerHTML = "";
 
