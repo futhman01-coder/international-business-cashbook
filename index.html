@@ -308,6 +308,15 @@ table {
     <div id="monthlyFinancialSummary">
       Monthly financial data will appear here.
     </div>
+    <hr style="margin:20px 0;">
+
+<h3>Monthly Performance Chart</h3>
+
+<p>Compare your monthly income, expenses and profit.</p>
+
+<div id="monthlyPerformanceChart">
+  Monthly chart will appear here.
+</div>
   </div>
   </section>
   
@@ -523,6 +532,52 @@ item.textContent =
       item.appendChild(profitText);
 
       monthlyReport.appendChild(item);
+    });
+    }
+    let chart = document.getElementById("monthlyPerformanceChart");
+  chart.innerHTML = "";
+
+  let chartMonths = Object.keys(monthlyTotals).sort();
+
+  if (chartMonths.length === 0) {
+    chart.textContent = "No monthly data available for the chart.";
+  } else {
+    chartMonths.forEach(month => {
+      let income = monthlyTotals[month].income;
+      let expenses = monthlyTotals[month].expenses;
+      let profit = income - expenses;
+
+      let maxValue = Math.max(income, expenses, Math.abs(profit), 1);
+
+      let item = document.createElement("div");
+      item.style.marginBottom = "20px";
+
+      let heading = document.createElement("h4");
+      heading.textContent = month;
+      heading.style.color = "#173b68";
+
+      item.appendChild(heading);
+
+      [
+        ["Income", income, "#198754"],
+        ["Expenses", expenses, "#dc3545"],
+        ["Profit", profit, "#173b68"]
+      ].forEach(([label, amount, color]) => {
+        let line = document.createElement("p");
+        line.textContent = label + ": " + formatMoney(amount);
+
+        let bar = document.createElement("div");
+        bar.style.width =
+          Math.max(Math.abs(amount) / maxValue * 100, 1) + "%";
+        bar.style.height = "14px";
+        bar.style.background = color;
+        bar.style.borderRadius = "6px";
+
+        item.appendChild(line);
+        item.appendChild(bar);
+      });
+
+      chart.appendChild(item);
     });
     }
   
