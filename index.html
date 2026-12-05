@@ -571,7 +571,7 @@ item.textContent =
     chartBox.style.borderRadius = "10px";
     chartBox.style.boxSizing = "border-box";
 
-    let chartWidth = Math.max(320, chartMonths.length * 150 + 40);
+    let chartWidth = Math.max(320, chartMonths.length * 300 + 40);
     let chartHeight = 320;
     let baseline = 165;
 
@@ -634,11 +634,11 @@ item.textContent =
         ["Profit", data.income - data.expenses, "#173b68"]
       ];
 
-      let groupStart = index * 150 + 25;
+      let groupStart = index * 300 + 35;
 
       values.forEach(([label, amount, color], barIndex) => {
         let barHeight = Math.abs(amount) * scale;
-        let x = groupStart + barIndex * 35;
+        let x = groupStart + barIndex * 75;
         let y = amount >= 0
           ? baseline - barHeight
           : baseline;
@@ -664,7 +664,7 @@ item.textContent =
       });
 
       addChartElement("text", {
-        x: groupStart + 47,
+      x: groupStart + 87.5,
         y: 300,
         "font-size": 12,
         "font-weight": "bold",
