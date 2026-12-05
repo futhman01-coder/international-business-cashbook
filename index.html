@@ -303,6 +303,14 @@ table {
   <div class="card">
     <h2>Transaction History</h2>
 
+    <input
+  type="text"
+  id="transactionSearch"
+  placeholder="Search by description or category..."
+  oninput="searchTransactions()"
+  style="width:100%; padding:12px; margin:12px 0; border:1px solid #ccc; border-radius:8px;"
+>
+
     <div style="overflow-x:auto;">
       <table style="width:100%; border-collapse:collapse;">
         <thead>
@@ -563,6 +571,22 @@ list.appendChild(row);
   });
 }
 
+    function searchTransactions() {
+  let searchValue = document
+    .getElementById("transactionSearch")
+    .value.toLowerCase();
+
+  let rows = document.querySelectorAll("#transactionList tr");
+
+  rows.forEach(row => {
+    let rowText = row.textContent.toLowerCase();
+
+    row.style.display = rowText.includes(searchValue)
+      ? ""
+      : "none";
+  });
+    }
+    
     function generateDateReport() {
   let startDate = document.getElementById("reportStartDate").value;
   let endDate = document.getElementById("reportEndDate").value;
