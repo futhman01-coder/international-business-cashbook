@@ -534,7 +534,8 @@ item.textContent =
       monthlyReport.appendChild(item);
     });
     }
-    let chart = document.getElementById("monthlyPerformanceChart");
+    
+  let chart = document.getElementById("monthlyPerformanceChart");
   chart.innerHTML = "";
 
   let chartMonths = Object.keys(monthlyTotals).sort();
@@ -542,44 +543,139 @@ item.textContent =
   if (chartMonths.length === 0) {
     chart.textContent = "No monthly data available for the chart.";
   } else {
+    let legend = document.createElement("div");
+    legend.style.display = "flex";
+    legend.style.flexWrap = "wrap";
+    legend.style.gap = "15px";
+    legend.style.marginBottom = "15px";
+
+    [
+      ["Income", "#198754"],
+      ["Expenses", "#dc3545"],
+      ["Profit", "#173b68"]
+    ].forEach(([label, color]) => {
+      let entry = document.createElement("span");
+      entry.style.color = color;
+      entry.style.fontWeight = "bold";
+      entry.textContent = "■ " + label;
+      legend.appendChild(entry);
+    });
+
+    chart.appendChild(legend);
+
+    let chartBox = document.createElement("div");
+    chartBox.style.width = "100%";
+    chartBox.style.overflowX = "auto";
+    chartBox.style.background = "#f3f6fa";
+    chartBox.style.padding = "12px";
+    chartBox.style.borderRadius = "10px";
+    chartBox.style.boxSizing = "border-box";
+
+    let chartWidth = Math.max(320, chartMonths.length * 150 + 40);
+    let chartHeight = 320;
+    let baseline = 165;
+
+    let maxValue = 1;
+
     chartMonths.forEach(month => {
-      let income = monthlyTotals[month].income;
-      let expenses = monthlyTotals[month].expenses;
-      let profit = income - expenses;
+      let data = monthlyTotals[month];
+      maxValue = Math.max(
+        maxValue,
+        data.income,
+        data.expenses,
+        Math.abs(data.income - data.expenses)
+      );
+    });
 
-      let maxValue = Math.max(income, expenses, Math.abs(profit), 1);
+    let scale = 115 / maxValue;
 
-      let item = document.createElement("div");
-      item.style.marginBottom = "20px";
+    let svg = document.createElementNS(
+      "http://www.w3.org/2000/svg",
+      "svg"
+    );
 
-      let heading = document.createElement("h4");
-      heading.textContent = month;
-      heading.style.color = "#173b68";
+    svg.setAttribute("width", chartWidth);
+    svg.setAttribute("height", chartHeight);
+    svg.setAttribute("viewBox", "0 0 " + chartWidth + " " + chartHeight);
 
-      item.appendChild(heading);
+    function addChartElement(tag, attributes, content) {
+      let element = document.createElementNS(
+        "http://www.w3.org/2000/svg",
+        tag
+      );
 
-      [
-        ["Income", income, "#198754"],
-        ["Expenses", expenses, "#dc3545"],
-        ["Profit", profit, "#173b68"]
-      ].forEach(([label, amount, color]) => {
-        let line = document.createElement("p");
-        line.textContent = label + ": " + formatMoney(amount);
-
-        let bar = document.createElement("div");
-        bar.style.width =
-          Math.max(Math.abs(amount) / maxValue * 100, 1) + "%";
-        bar.style.height = "14px";
-        bar.style.background = color;
-        bar.style.borderRadius = "6px";
-
-        item.appendChild(line);
-        item.appendChild(bar);
+      Object.entries(attributes).forEach(([key, value]) => {
+        element.setAttribute(key, value);
       });
 
-      chart.appendChild(item);
-    });
+      if (content !== undefined) {
+        element.textContent = content;
+      }
+
+      svg.appendChild(element);
+      return element;
     }
+
+    addChartElement("line", {
+      x1: 10,
+      y1: baseline,
+      x2: chartWidth - 10,
+      y2: baseline,
+      stroke: "#64748b",
+      "stroke-width": 1.5
+    });
+
+    chartMonths.forEach((month, index) => {
+      let data = monthlyTotals[month];
+
+      let values = [
+        ["Income", data.income, "#198754"],
+        ["Expenses", data.expenses, "#dc3545"],
+        ["Profit", data.income - data.expenses, "#173b68"]
+      ];
+
+      let groupStart = index * 150 + 25;
+
+      values.forEach(([label, amount, color], barIndex) => {
+        let barHeight = Math.abs(amount) * scale;
+        let x = groupStart + barIndex * 35;
+        let y = amount >= 0
+          ? baseline - barHeight
+          : baseline;
+
+        addChartElement("rect", {
+          x: x,
+          y: y,
+          width: 25,
+          height: Math.max(barHeight, 1),
+          rx: 3,
+          fill: color
+        });
+
+        addChartElement("text", {
+          x: x + 12.5,
+          y: amount >= 0
+            ? Math.max(y - 6, 12)
+            : baseline + barHeight + 14,
+          "font-size": 9,
+          "text-anchor": "middle",
+          fill: "#263445"
+        }, formatMoney(amount));
+      });
+
+      addChartElement("text", {
+        x: groupStart + 47,
+        y: 300,
+        "font-size": 12,
+        "font-weight": "bold",
+        "text-anchor": "middle",
+        fill: "#173b68"
+      }, month);
+    });
+
+    chartBox.appendChild(svg);
+    chart.appendChild(chartBox);
+  }
   
   let list = document.getElementById("transactionList");
   list.innerHTML = "";
