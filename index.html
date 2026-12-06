@@ -490,6 +490,7 @@ item.textContent =
       expenseReport.appendChild(item);
     });
     }
+  
   let monthlyTotals = {};
 
   transactions.forEach(transaction => {
@@ -558,16 +559,15 @@ item.textContent =
 
   chart.innerHTML = "";
 
-  let totalIncome = 0;
+  let chartTotalIncome = 0;
 
   transactions.forEach(transaction => {
     if (transaction.type === "income") {
-      totalIncome += Number(transaction.amount);
+      chartTotalIncome += Number(transaction.amount);
     }
   });
 
-  incomeDisplay.textContent = formatMoney(totalIncome);
-
+  incomeDisplay.textContent = formatMoney(chartTotalIncome);
   let selectedPeriod = periodFilter.value;
 
   periodFilter.onchange = function () {
