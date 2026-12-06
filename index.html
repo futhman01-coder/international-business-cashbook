@@ -310,9 +310,25 @@ table {
     </div>
     <hr style="margin:20px 0;">
 
-<h3>Monthly Performance Chart</h3>
+<h3>Financial Performance Analysis</h3>
 
-<p>Compare your monthly income, expenses and profit.</p>
+<p>Select a period to analyse your business transactions.</p>
+
+<label for="chartPeriodFilter">Analysis Period:</label>
+
+<select id="chartPeriodFilter">
+  <option value="daily">Daily</option>
+  <option value="weekly">Weekly</option>
+  <option value="monthly" selected>Monthly</option>
+  <option value="quarterly">Quarterly</option>
+  <option value="sixMonths">6 Months</option>
+  <option value="annual">Annual</option>
+</select>
+
+<p>
+  Total Income Reference:
+  <strong id="chartTotalIncome">0</strong>
+</p>
 
 <div id="monthlyPerformanceChart">
   Monthly chart will appear here.
@@ -535,13 +551,85 @@ item.textContent =
     });
     }
     
+  
   let chart = document.getElementById("monthlyPerformanceChart");
+  let periodFilter = document.getElementById("chartPeriodFilter");
+  let incomeDisplay = document.getElementById("chartTotalIncome");
+
   chart.innerHTML = "";
 
-  let chartMonths = Object.keys(monthlyTotals).sort();
+  let totalIncome = 0;
 
-  if (chartMonths.length === 0) {
-    chart.textContent = "No monthly data available for the chart.";
+  transactions.forEach(transaction => {
+    if (transaction.type === "income") {
+      totalIncome += Number(transaction.amount);
+    }
+  });
+
+  incomeDisplay.textContent = formatMoney(totalIncome);
+
+  let selectedPeriod = periodFilter.value;
+
+  periodFilter.onchange = function () {
+    updateDashboard();
+  };
+
+  let periodTotals = {};
+
+  transactions.forEach(transaction => {
+    let date = new Date(transaction.date + "T00:00:00");
+
+    if (isNaN(date.getTime())) return;
+
+    let key;
+    let label;
+
+    if (selectedPeriod === "daily") {
+      key = transaction.date;
+      label = transaction.date;
+    } else if (selectedPeriod === "weekly") {
+      let weekDate = new Date(date);
+      let day = weekDate.getDay();
+      weekDate.setDate(weekDate.getDate() - ((day + 6) % 7));
+      key = weekDate.getFullYear() + "-" +
+  String(weekDate.getMonth() + 1).padStart(2, "0") + "-" +
+  String(weekDate.getDate()).padStart(2, "0");
+      label = "Week " + key;
+    } else if (selectedPeriod === "monthly") {
+      key = transaction.date.substring(0, 7);
+      label = key;
+    } else if (selectedPeriod === "quarterly") {
+      let quarter = Math.floor(date.getMonth() / 3) + 1;
+      key = date.getFullYear() + "-Q" + quarter;
+      label = key;
+    } else if (selectedPeriod === "sixMonths") {
+      let half = date.getMonth() < 6 ? "H1" : "H2";
+      key = date.getFullYear() + "-" + half;
+      label = key;
+    } else {
+      key = String(date.getFullYear());
+      label = key;
+    }
+
+    if (!periodTotals[key]) {
+      periodTotals[key] = {
+        label: label,
+        income: 0,
+        expenses: 0
+      };
+    }
+
+    if (transaction.type === "income") {
+      periodTotals[key].income += Number(transaction.amount);
+    } else {
+      periodTotals[key].expenses += Number(transaction.amount);
+    }
+  });
+
+  let chartPeriods = Object.keys(periodTotals).sort();
+
+  if (chartPeriods.length === 0) {
+    chart.textContent = "No financial data available for this period.";
   } else {
     let legend = document.createElement("div");
     legend.style.display = "flex";
@@ -571,23 +659,11 @@ item.textContent =
     chartBox.style.borderRadius = "10px";
     chartBox.style.boxSizing = "border-box";
 
-    let chartWidth = Math.max(320, chartMonths.length * 300 + 40);
-    let chartHeight = 320;
-    let baseline = 165;
-
-    let maxValue = 1;
-
-    chartMonths.forEach(month => {
-      let data = monthlyTotals[month];
-      maxValue = Math.max(
-        maxValue,
-        data.income,
-        data.expenses,
-        Math.abs(data.income - data.expenses)
-      );
-    });
-
-    let scale = 115 / maxValue;
+    let chartWidth = Math.max(360, chartPeriods.length * 260 + 70);
+    let chartHeight = 370;
+    let plotTop = 25;
+    let baseline = 285;
+    let plotHeight = baseline - plotTop;
 
     let svg = document.createElementNS(
       "http://www.w3.org/2000/svg",
@@ -616,65 +692,86 @@ item.textContent =
       return element;
     }
 
+    for (let percentage = 0; percentage <= 100; percentage += 10) {
+      let y = baseline - (percentage / 100) * plotHeight;
+
+      addChartElement("text", {
+        x: 40,
+        y: y + 4,
+        "font-size": 11,
+        "text-anchor": "end",
+        fill: "#475569"
+      }, String(percentage));
+
+      addChartElement("line", {
+        x1: 50,
+        y1: y,
+        x2: chartWidth - 10,
+        y2: y,
+        stroke: "#cbd5e1",
+        "stroke-width": 1
+      });
+    }
+
     addChartElement("line", {
-      x1: 10,
-      y1: baseline,
-      x2: chartWidth - 10,
+      x1: 50,
+      y1: plotTop,
+      x2: 50,
       y2: baseline,
       stroke: "#64748b",
       "stroke-width": 1.5
     });
 
-    chartMonths.forEach((month, index) => {
-      let data = monthlyTotals[month];
+    chartPeriods.forEach((period, index) => {
+      let data = periodTotals[period];
+
+      let profit = data.income - data.expenses;
 
       let values = [
         ["Income", data.income, "#198754"],
         ["Expenses", data.expenses, "#dc3545"],
-        ["Profit", data.income - data.expenses, "#173b68"]
+        ["Profit", Math.max(0, profit), "#173b68"]
       ];
 
-      let groupStart = index * 300 + 35;
+      let groupStart = index * 260 + 75;
 
       values.forEach(([label, amount, color], barIndex) => {
-        let barHeight = Math.abs(amount) * scale;
-        let x = groupStart + barIndex * 75;
-        let y = amount >= 0
-          ? baseline - barHeight
-          : baseline;
+        let percentage = totalIncome > 0
+          ? Math.min(100, (amount / totalIncome) * 100)
+          : 0;
+
+        let barHeight = (percentage / 100) * plotHeight;
+        let x = groupStart + barIndex * 55;
+        let y = baseline - barHeight;
 
         addChartElement("rect", {
           x: x,
           y: y,
-          width: 25,
-          height: Math.max(barHeight, 1),
+          width: 35,
+          height: Math.max(barHeight, 0),
           rx: 3,
           fill: color
         });
-
-        addChartElement("text", {
-          x: x + 12.5,
-          y: amount >= 0
-            ? Math.max(y - 6, 12)
-            : baseline + barHeight + 14,
-          "font-size": 9,
-          "text-anchor": "middle",
-          fill: "#263445"
-        }, formatMoney(amount));
       });
 
       addChartElement("text", {
-      x: groupStart + 87.5,
-        y: 300,
-        "font-size": 12,
+        x: groupStart + 65,
+        y: 320,
+        "font-size": 11,
         "font-weight": "bold",
         "text-anchor": "middle",
         fill: "#173b68"
-      }, month);
+      }, data.label);
     });
 
     chartBox.appendChild(svg);
     chart.appendChild(chartBox);
+
+    if (totalIncome === 0) {
+      let note = document.createElement("p");
+      note.textContent = "Record income transactions to calculate the chart percentages.";
+      chart.appendChild(note);
+    }
   }
   
   let list = document.getElementById("transactionList");
