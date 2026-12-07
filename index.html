@@ -349,6 +349,7 @@ table {
   type="file"
   id="businessLogo"
   accept="image/*"
+  onchange="previewBusinessLogo(event)"
 >
 
 <img
@@ -1347,6 +1348,28 @@ function exportFinancialReportPDF() {
   };
 }
 
+   function previewBusinessLogo(event) {
+  let file = event.target.files[0];
+
+  if (!file) return;
+
+  if (file.size > 1024 * 1024) {
+    alert("Please choose a logo smaller than 1 MB.");
+    event.target.value = "";
+    return;
+  }
+
+  let reader = new FileReader();
+
+  reader.onload = function () {
+    let preview = document.getElementById("businessLogoPreview");
+
+    preview.src = reader.result;
+    preview.style.display = "block";
+  };
+
+  reader.readAsDataURL(file);
+   } 
     
 function saveBusinessProfile() {
   let profile = {
