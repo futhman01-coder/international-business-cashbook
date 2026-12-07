@@ -343,6 +343,20 @@ table {
 
     <p>Enter your business details for professional financial records.</p>
 
+    <label for="businessLogo">Business Logo</label>
+
+<input
+  type="file"
+  id="businessLogo"
+  accept="image/*"
+>
+
+<img
+  id="businessLogoPreview"
+  alt="Business Logo Preview"
+  style="display:none; max-width:150px; max-height:100px; margin:10px 0;"
+>
+    
     <label for="businessName">Business Name</label>
     <input
       type="text"
@@ -1273,7 +1287,8 @@ function exportFinancialReportPDF() {
       </style>
     </head>
     <body>
-      <h1>Business Financial Report</h1>
+      ${businessProfile.logo ? `DIL0` : ""}
+DIL1
       <div class="business-profile">
   ${businessProfile.name ? "<p><strong>" + escapeHTML(businessProfile.name) + "</strong></p>" : ""}
   ${businessProfile.email ? "<p>" + escapeHTML(businessProfile.email) + "</p>" : ""}
@@ -1332,7 +1347,8 @@ function exportFinancialReportPDF() {
   };
 }
 
-    function saveBusinessProfile() {
+    
+function saveBusinessProfile() {
   let profile = {
     name: document.getElementById("businessName").value.trim(),
     email: document.getElementById("businessEmail").value.trim(),
@@ -1340,10 +1356,53 @@ function exportFinancialReportPDF() {
     address: document.getElementById("businessAddress").value.trim()
   };
 
-  localStorage.setItem("businessProfile", JSON.stringify(profile));
+  let previousProfile = JSON.parse(
+    localStorage.getItem("businessProfile") || "{}"
+  );
 
-  document.getElementById("businessProfileMessage").textContent =
-    "Business profile saved successfully.";
+  let logoFile = document.getElementById("businessLogo").files[0];
+
+  if (logoFile && logoFile.size > 1024 * 1024) {
+    alert("Please choose a logo smaller than 1 MB.");
+    return;
+  }
+
+  if (logoFile) {
+    let reader = new FileReader();
+
+    reader.onload = function () {
+      profile.logo = reader.result;
+
+      localStorage.setItem(
+        "businessProfile",
+        JSON.stringify(profile)
+      );
+
+      document.getElementById("businessProfileMessage").textContent =
+        "Business profile and logo saved successfully.";
+
+      loadBusinessProfile();
+    };
+
+    reader.onerror = function () {
+      alert("Unable to read the logo. Please try another image.");
+    };
+
+    reader.readAsDataURL(logoFile);
+
+  } else {
+    profile.logo = previousProfile.logo || "";
+
+    localStorage.setItem(
+      "businessProfile",
+      JSON.stringify(profile)
+    );
+
+    document.getElementById("businessProfileMessage").textContent =
+      "Business profile saved successfully.";
+
+    loadBusinessProfile();
+  }
 }
 
 function loadBusinessProfile() {
@@ -1355,7 +1414,17 @@ function loadBusinessProfile() {
   document.getElementById("businessEmail").value = profile.email || "";
   document.getElementById("businessPhone").value = profile.phone || "";
   document.getElementById("businessAddress").value = profile.address || "";
-    }
+
+  let logoPreview = document.getElementById("businessLogoPreview");
+
+  if (profile.logo) {
+    logoPreview.src = profile.logo;
+    logoPreview.style.display = "block";
+  } else {
+    logoPreview.removeAttribute("src");
+    logoPreview.style.display = "none";
+  }
+}
     
 function addTransaction() {
   let type = document.getElementById("type").value;
@@ -1398,6 +1467,28 @@ currencySelect.value = savedCurrency;
 currencySelect.addEventListener("change", function () {
   localStorage.setItem("businessCurrency", currencySelect.value);
   updateDashboard();
+});
+
+    document.getElementById("businessLogo").addEventListener("change", function () {
+  let file = this.files[0];
+  let preview = document.getElementById("businessLogoPreview");
+
+  if (!file) return;
+
+  if (file.size > 1024 * 1024) {
+    alert("Please choose a logo smaller than 1 MB.");
+    this.value = "";
+    return;
+  }
+
+  let reader = new FileReader();
+
+  reader.onload = function () {
+    preview.src = reader.result;
+    preview.style.display = "block";
+  };
+
+  reader.readAsDataURL(file);
 });
     
 loadBusinessProfile();
