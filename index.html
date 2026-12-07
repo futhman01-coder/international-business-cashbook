@@ -1105,6 +1105,10 @@ function exportFinancialReportPDF() {
 
   let filteredTransactions = transactions;
 
+  let businessProfile = JSON.parse(
+  localStorage.getItem("businessProfile") || "{}"
+);
+
   if (startDate || endDate) {
     if (!startDate || !endDate) {
       alert("Please select both start and end dates, or clear both dates.");
@@ -1270,6 +1274,12 @@ function exportFinancialReportPDF() {
     </head>
     <body>
       <h1>Business Financial Report</h1>
+      <div class="business-profile">
+  ${businessProfile.name ? "<p><strong>" + escapeHTML(businessProfile.name) + "</strong></p>" : ""}
+  ${businessProfile.email ? "<p>" + escapeHTML(businessProfile.email) + "</p>" : ""}
+  ${businessProfile.phone ? "<p>" + escapeHTML(businessProfile.phone) + "</p>" : ""}
+  ${businessProfile.address ? "<p>" + escapeHTML(businessProfile.address) + "</p>" : ""}
+</div>
       <p class="subtitle">Report Period: ${escapeHTML(period)}</p>
       <p class="subtitle">Total Transactions: ${filteredTransactions.length}</p>
 
