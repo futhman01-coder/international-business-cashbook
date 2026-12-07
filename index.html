@@ -335,7 +335,49 @@ table {
 </div>
   </div>
   </section>
+
   
+<section class="section">
+  <div class="card">
+    <h2>Business Profile</h2>
+
+    <p>Enter your business details for professional financial records.</p>
+
+    <label for="businessName">Business Name</label>
+    <input
+      type="text"
+      id="businessName"
+      placeholder="Enter your business name"
+    >
+
+    <label for="businessEmail">Business Email</label>
+    <input
+      type="email"
+      id="businessEmail"
+      placeholder="Enter your business email"
+    >
+
+    <label for="businessPhone">Business Phone</label>
+    <input
+      type="tel"
+      id="businessPhone"
+      placeholder="Enter your phone number"
+    >
+
+    <label for="businessAddress">Business Address</label>
+    <textarea
+      id="businessAddress"
+      placeholder="Enter your business address"
+    ></textarea>
+
+    <button onclick="saveBusinessProfile()">
+      Save Business Profile
+    </button>
+
+    <p id="businessProfileMessage"></p>
+  </div>
+</section>
+
   <section class="section">
   <div class="card">
     <h2>Transaction History</h2>
@@ -1280,6 +1322,31 @@ function exportFinancialReportPDF() {
   };
 }
 
+    function saveBusinessProfile() {
+  let profile = {
+    name: document.getElementById("businessName").value.trim(),
+    email: document.getElementById("businessEmail").value.trim(),
+    phone: document.getElementById("businessPhone").value.trim(),
+    address: document.getElementById("businessAddress").value.trim()
+  };
+
+  localStorage.setItem("businessProfile", JSON.stringify(profile));
+
+  document.getElementById("businessProfileMessage").textContent =
+    "Business profile saved successfully.";
+}
+
+function loadBusinessProfile() {
+  let profile = JSON.parse(
+    localStorage.getItem("businessProfile") || "{}"
+  );
+
+  document.getElementById("businessName").value = profile.name || "";
+  document.getElementById("businessEmail").value = profile.email || "";
+  document.getElementById("businessPhone").value = profile.phone || "";
+  document.getElementById("businessAddress").value = profile.address || "";
+    }
+    
 function addTransaction() {
   let type = document.getElementById("type").value;
   let category = document.getElementById("category").value;
@@ -1322,6 +1389,8 @@ currencySelect.addEventListener("change", function () {
   localStorage.setItem("businessCurrency", currencySelect.value);
   updateDashboard();
 });
+    
+loadBusinessProfile();
 updateDashboard();
   </script>
 </body>
