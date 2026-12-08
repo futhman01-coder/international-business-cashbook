@@ -1212,6 +1212,16 @@ function exportFinancialReportPDF() {
           text-align: center;
         }
 
+.logo-container {
+  text-align: center;
+  margin: 10px 0 15px;
+}
+
+.logo-container img {
+  max-width: 130px;
+  max-height: 90px;
+  object-fit: contain;
+    }
         .subtitle {
           text-align: center;
           color: #64748b;
@@ -1288,8 +1298,12 @@ function exportFinancialReportPDF() {
       </style>
     </head>
     <body>
-      ${businessProfile.logo ? `DIL0` : ""}
-DIL1
+            ${businessProfile.logo ? `
+        <div class="logo-container">
+          <img src="${businessProfile.logo}" alt="Business Logo">
+        </div>
+      ` : ""}
+
       <div class="business-profile">
   ${businessProfile.name ? "<p><strong>" + escapeHTML(businessProfile.name) + "</strong></p>" : ""}
   ${businessProfile.email ? "<p>" + escapeHTML(businessProfile.email) + "</p>" : ""}
