@@ -1209,6 +1209,12 @@ function exportFinancialReportPDF() {
   let period = startDate && endDate
     ? startDate + " to " + endDate
     : "All recorded transactions";
+  
+    let reportDate = new Date().toLocaleDateString(undefined, {
+    year: "numeric",
+    month: "long",
+    day: "numeric"
+  });
 
   let printWindow = window.open("", "_blank");
 
@@ -1342,6 +1348,7 @@ function exportFinancialReportPDF() {
   ${businessProfile.address ? "<p>" + escapeHTML(businessProfile.address) + "</p>" : ""}
 </div>
       <p class="subtitle">Report Period: ${escapeHTML(period)}</p>
+      <p class="subtitle">Report Generated: ${escapeHTML(reportDate)}</p>
       <p class="subtitle">Total Transactions: ${filteredTransactions.length}</p>
 
       <div class="summary">
@@ -1356,9 +1363,9 @@ function exportFinancialReportPDF() {
         </div>
 
         <div>
-          <p>Net Profit</p>
-          <strong>${escapeHTML(formatMoney(profit))}</strong>
-        </div>
+  <p>${profit > 0 ? "Net Profit" : profit < 0 ? "Net Loss" : "Break-even"}</p>
+  <strong>${escapeHTML(formatMoney(Math.abs(profit)))}</strong>
+</div>
       </div>
 
 <h3>Income Breakdown by Category</h3>
