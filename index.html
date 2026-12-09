@@ -1169,6 +1169,19 @@ function exportFinancialReportPDF() {
       "'": "&#39;"
     })[character]);
   }
+    let totalFlow = income + expenses;
+
+  let incomePercentage = totalFlow > 0
+    ? (income / totalFlow) * 100
+    : 0;
+
+  let expensePercentage = totalFlow > 0
+    ? (expenses / totalFlow) * 100
+    : 0;
+
+  let incomeAngle = (income / (totalFlow || 1)) * 360;
+
+  let expenseAngle = 360 - incomeAngle;
 
     let incomeCategories = {};
   let expenseCategories = {};
@@ -1380,6 +1393,51 @@ function exportFinancialReportPDF() {
     ${incomeBreakdown || '<tr><td colspan="2">No income recorded</td></tr>'}
   </tbody>
 </table>
+<h3>Income vs Expenses Overview</h3>
+
+<div style="display:flex; align-items:center; justify-content:center; gap:25px; flex-wrap:wrap; margin:20px 0;">
+
+  <svg width="180" height="180" viewBox="0 0 180 180">
+    <circle
+      cx="90"
+      cy="90"
+      r="65"
+      fill="none"
+      stroke="#dc3545"
+      stroke-width="24"
+    />
+
+    <circle
+      cx="90"
+      cy="90"
+      r="65"
+      fill="none"
+      stroke="#198754"
+      stroke-width="24"
+      stroke-dasharray="${(incomePercentage / 100) * 408.41} 408.41"
+      transform="rotate(-90 90 90)"
+    />
+
+    <text x="90" y="85" text-anchor="middle"
+      font-size="13" fill="#173b68">Total Flow</text>
+    <text x="90" y="103" text-anchor="middle"
+      font-size="12" font-weight="bold" fill="#173b68">
+      ${escapeHTML(formatMoney(totalFlow))}
+    </text>
+  </svg>
+
+  <div style="font-size:13px; line-height:2;">
+    <p><span style="color:#198754;">●</span>
+      Income: ${escapeHTML(formatMoney(income))}
+      (${incomePercentage.toFixed(1)}%)
+    </p>
+
+    <p><span style="color:#dc3545;">●</span>
+      Expenses: ${escapeHTML(formatMoney(expenses))}
+      (${expensePercentage.toFixed(1)}%)
+    </p>
+  </div>
+</div>
 
 <h3>Expense Breakdown by Category</h3>
 <table>
