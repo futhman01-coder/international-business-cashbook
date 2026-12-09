@@ -392,6 +392,44 @@ table {
   </div>
 </section>
 
+  
+<section class="section">
+  <div class="card">
+    <h2>Data Backup & Restoration</h2>
+
+    <p>
+      Protect your business records by downloading a backup.
+      You can restore your records from a previous backup file.
+    </p>
+
+    <button onclick="downloadDataBackup()">
+      Download Data Backup
+    </button>
+
+    <hr style="margin:20px 0;">
+
+    <label for="restoreBackupFile">
+      Select Backup File (JSON)
+    </label>
+
+    <input
+      type="file"
+      id="restoreBackupFile"
+      accept=".json,application/json"
+      style="width:100%; margin:12px 0;"
+    >
+
+    <button
+      onclick="restoreDataBackup()"
+      style="background:#198754;"
+    >
+      Restore Data Backup
+    </button>
+
+    <p id="backupMessage"></p>
+  </div>
+</section>
+
   <section class="section">
   <div class="card">
     <h2>Transaction History</h2>
@@ -1649,7 +1687,57 @@ currencySelect.addEventListener("change", function () {
 
   reader.readAsDataURL(file);
 });
-    
+   
+function downloadDataBackup() {
+  try {
+    let backupData = {
+      appName: "International Business Cashbook & Profit Tracker",
+      backupVersion: 1,
+      backupDate: new Date().toISOString(),
+
+      transactions: JSON.parse(
+        localStorage.getItem("businessTransactions") || "[]"
+      ),
+
+      businessProfile: JSON.parse(
+        localStorage.getItem("businessProfile") || "{}"
+      ),
+
+      businessCurrency:
+        localStorage.getItem("businessCurrency") || "USD"
+    };
+
+    let backupFile = new Blob(
+      [JSON.stringify(backupData, null, 2)],
+      { type: "application/json" }
+    );
+
+    let downloadLink = document.createElement("a");
+
+    let fileURL = URL.createObjectURL(backupFile);
+
+    downloadLink.href = fileURL;
+    downloadLink.download =
+      "business-cashbook-backup-" +
+      new Date().toISOString().slice(0, 10) +
+      ".json";
+
+    document.body.appendChild(downloadLink);
+    downloadLink.click();
+    document.body.removeChild(downloadLink);
+
+    setTimeout(function () {
+      URL.revokeObjectURL(fileURL);
+    }, 1000);
+
+    document.getElementById("backupMessage").textContent =
+      "Backup downloaded successfully.";
+
+  } catch (error) {
+    alert("Unable to create backup. Please try again.");
+  }
+}
+ 
 loadBusinessProfile();
 updateDashboard();
   </script>
