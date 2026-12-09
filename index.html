@@ -1309,18 +1309,23 @@ function exportFinancialReportPDF() {
         }
 
         @media print {
-          body {
-            padding: 0;
-          }
+  body {
+    padding: 0;
+  }
 
-          .summary div {
-            break-inside: avoid;
-          }
+  .summary div {
+    break-inside: avoid;
+  }
 
-          tr {
-            break-inside: avoid;
-          }
-        }
+  thead {
+    display: table-header-group;
+  }
+
+  tr {
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+}
       </style>
     </head>
     <body>
