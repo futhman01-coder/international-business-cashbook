@@ -1170,6 +1170,32 @@ function exportFinancialReportPDF() {
     })[character]);
   }
 
+    let incomeCategories = {};
+  let expenseCategories = {};
+
+  filteredTransactions.forEach(transaction => {
+    let category = transaction.category || "Uncategorized";
+    let amount = Number(transaction.amount);
+
+    if (transaction.type === "income") {
+      incomeCategories[category] =
+        (incomeCategories[category] || 0) + amount;
+    } else {
+      expenseCategories[category] =
+        (expenseCategories[category] || 0) + amount;
+    }
+  });
+
+  let incomeBreakdown = Object.entries(incomeCategories)
+    .map(([category, amount]) =>
+      `<tr><td>${escapeHTML(category)}</td><td>${escapeHTML(formatMoney(amount))}</td></tr>`
+    ).join("");
+
+  let expenseBreakdown = Object.entries(expenseCategories)
+    .map(([category, amount]) =>
+      `<tr><td>${escapeHTML(category)}</td><td>${escapeHTML(formatMoney(amount))}</td></tr>`
+    ).join("");
+  
   let rows = filteredTransactions.map(transaction => `
     <tr>
       <td>${escapeHTML(transaction.date)}</td>
@@ -1329,6 +1355,32 @@ function exportFinancialReportPDF() {
           <strong>${escapeHTML(formatMoney(profit))}</strong>
         </div>
       </div>
+
+<h3>Income Breakdown by Category</h3>
+<table>
+  <thead>
+    <tr>
+      <th>Income Category</th>
+      <th>Total Income</th>
+    </tr>
+  </thead>
+  <tbody>
+    ${incomeBreakdown || '<tr><td colspan="2">No income recorded</td></tr>'}
+  </tbody>
+</table>
+
+<h3>Expense Breakdown by Category</h3>
+<table>
+  <thead>
+    <tr>
+      <th>Expense Category</th>
+      <th>Total Expenses</th>
+    </tr>
+  </thead>
+  <tbody>
+    ${expenseBreakdown || '<tr><td colspan="2">No expenses recorded</td></tr>'}
+  </tbody>
+</table>
 
       <h3>Transaction Details</h3>
 
