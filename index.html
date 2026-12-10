@@ -1737,7 +1737,131 @@ function downloadDataBackup() {
     alert("Unable to create backup. Please try again.");
   }
 }
- 
+ function restoreDataBackup() {
+  let fileInput = document.getElementById("restoreBackupFile");
+  let message = document.getElementById("backupMessage");
+  let file = fileInput.files[0];
+
+  if (!file) {
+    message.textContent = "Please select a backup JSON file first.";
+    return;
+  }
+
+  let reader = new FileReader();
+
+  reader.onload = function () {
+    try {
+      let backup = JSON.parse(reader.result);
+
+      if (
+        backup.appName !== "International Business Cashbook & Profit Tracker" ||
+        backup.backupVersion !== 1 ||
+        !Array.isArray(backup.transactions) ||
+        !backup.businessProfile ||
+        typeof backup.businessProfile !== "object" ||
+        Array.isArray(backup.businessProfile) ||
+        typeof backup.businessCurrency !== "string" ||
+        !backup.businessCurrency.trim()
+      ) {
+        throw new Error("Invalid backup file.");
+      }
+
+      backup.transactions.forEach(function (transaction) {
+        if (
+          !transaction ||
+          typeof transaction !== "object" ||
+          !["income", "expense"].includes(transaction.type) ||
+          typeof transaction.description !== "string" ||
+          !Number.isFinite(Number(transaction.amount)) ||
+          Number(transaction.amount) <= 0 ||
+          typeof transaction.date !== "string"
+        ) {
+          throw new Error("Invalid transaction data.");
+        }
+      });
+
+      if (
+        backup.businessProfile.logo !== undefined &&
+        typeof backup.businessProfile.logo !== "string"
+      ) {
+        throw new Error("Invalid business logo data.");
+      }
+
+      let proceed = confirm(
+        "Restoring this backup will replace the transactions, business profile, and currency currently stored in this browser. Make sure you have downloaded a backup of your current data. Continue?"
+      );
+
+      if (!proceed) {
+        message.textContent = "Restoration cancelled. Your current data is unchanged.";
+        return;
+      }
+
+      let oldTransactions = localStorage.getItem("businessTransactions");
+      let oldProfile = localStorage.getItem("businessProfile");
+      let oldCurrency = localStorage.getItem("businessCurrency");
+
+      try {
+        localStorage.setItem(
+          "businessTransactions",
+          JSON.stringify(backup.transactions)
+        );
+
+        localStorage.setItem(
+          "businessProfile",
+          JSON.stringify(backup.businessProfile)
+        );
+
+        localStorage.setItem(
+          "businessCurrency",
+          backup.businessCurrency
+        );
+
+      } catch (storageError) {
+        if (oldTransactions === null) {
+          localStorage.removeItem("businessTransactions");
+        } else {
+          localStorage.setItem("businessTransactions", oldTransactions);
+        }
+
+        if (oldProfile === null) {
+          localStorage.removeItem("businessProfile");
+        } else {
+          localStorage.setItem("businessProfile", oldProfile);
+        }
+
+        if (oldCurrency === null) {
+          localStorage.removeItem("businessCurrency");
+        } else {
+          localStorage.setItem("businessCurrency", oldCurrency);
+        }
+
+        throw storageError;
+      }
+
+      loadBusinessProfile();
+
+      let currencySelect = document.getElementById("currency");
+      if (currencySelect) {
+        currencySelect.value = backup.businessCurrency;
+      }
+
+      updateDashboard();
+
+      fileInput.value = "";
+      message.textContent = "Backup restored successfully.";
+
+    } catch (error) {
+      message.textContent =
+        "Unable to restore this backup. Please check that it is a valid cashbook backup file.";
+    }
+  };
+
+  reader.onerror = function () {
+    message.textContent = "Unable to read the selected backup file.";
+  };
+
+  reader.readAsText(file);
+    }
 loadBusinessProfile();
 updateDashboard();
   </script>
