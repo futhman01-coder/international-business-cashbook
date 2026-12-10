@@ -908,67 +908,141 @@ editButton.style.background = "#173b68";
 editButton.style.color = "white";
 
 editButton.onclick = function () {
-  let newDescription = prompt(
-    "Edit transaction description:",
-    transaction.description
-  );
+  row.innerHTML = "";
 
-  if (newDescription === null) return;
+  let editorCell = document.createElement("td");
+  editorCell.colSpan = 6;
+  editorCell.style.padding = "15px";
+  editorCell.style.background = "#f3f6fa";
 
-  let newCategory = prompt(
-    "Edit category (sales, services, stock, rent, transport, salaries, utilities, marketing, other):",
-    transaction.category || "other"
-  );
+  let editor = document.createElement("div");
+  editor.style.display = "grid";
+  editor.style.gap = "12px";
 
-  if (newCategory === null) return;
+  function createEditField(labelText, inputElement) {
+    let wrapper = document.createElement("div");
 
-  newCategory = newCategory.trim().toLowerCase();
+    let label = document.createElement("label");
+    label.textContent = labelText;
+    label.style.display = "block";
+    label.style.marginBottom = "5px";
+    label.style.fontWeight = "600";
 
-  const validCategories = [
-    "sales", "services", "stock", "rent",
-    "transport", "salaries", "utilities",
-    "marketing", "other"
-  ];
+    inputElement.style.width = "100%";
+    inputElement.style.padding = "10px";
+    inputElement.style.border = "1px solid #cbd5e1";
+    inputElement.style.borderRadius = "5px";
+    inputElement.style.boxSizing = "border-box";
 
-  let newAmount = prompt(
-    "Edit transaction amount:",
-    transaction.amount
-  );
+    wrapper.appendChild(label);
+    wrapper.appendChild(inputElement);
 
-  if (newAmount === null) return;
-
-  let newDate = prompt(
-    "Edit transaction date (YYYY-MM-DD):",
-    transaction.date
-  );
-
-  if (newDate === null) return;
-
-  newAmount = Number(newAmount);
-
-  if (
-    !newDescription.trim() ||
-    !validCategories.includes(newCategory) ||
-    !Number.isFinite(newAmount) ||
-    newAmount <= 0 ||
-    !newDate
-  ) {
-    alert("Please enter valid transaction details and category.");
-    return;
+    editor.appendChild(wrapper);
   }
 
-  transaction.description = newDescription.trim();
-  transaction.category = newCategory;
-  transaction.amount = newAmount;
-  transaction.date = newDate;
+  let descriptionInput = document.createElement("input");
+  descriptionInput.type = "text";
+  descriptionInput.value = transaction.description;
 
-  localStorage.setItem(
-    "businessTransactions",
-    JSON.stringify(transactions)
-  );
+  createEditField("Description", descriptionInput);
 
-  updateDashboard();
-  alert("Transaction updated successfully!");
+  let categoryInput = document.createElement("select");
+
+  let categories = [
+    "sales",
+    "services",
+    "stock",
+    "rent",
+    "transport",
+    "salaries",
+    "utilities",
+    "marketing",
+    "other"
+  ];
+
+  categories.forEach(function (category) {
+    let option = document.createElement("option");
+    option.value = category;
+    option.textContent = category;
+    categoryInput.appendChild(option);
+  });
+
+  categoryInput.value = transaction.category || "other";
+
+  createEditField("Category", categoryInput);
+
+  let amountInput = document.createElement("input");
+  amountInput.type = "number";
+  amountInput.min = "0.01";
+  amountInput.step = "any";
+  amountInput.value = transaction.amount;
+
+  createEditField("Amount", amountInput);
+
+  let dateInput = document.createElement("input");
+  dateInput.type = "date";
+  dateInput.value = transaction.date;
+
+  createEditField("Date", dateInput);
+
+  let buttonGroup = document.createElement("div");
+  buttonGroup.style.display = "flex";
+  buttonGroup.style.gap = "10px";
+  buttonGroup.style.flexWrap = "wrap";
+
+  let saveButton = document.createElement("button");
+  saveButton.textContent = "Save Changes";
+  saveButton.style.background = "#173b68";
+  saveButton.style.color = "white";
+
+  saveButton.onclick = function () {
+    let newDescription = descriptionInput.value.trim();
+    let newCategory = categoryInput.value;
+    let newAmount = Number(amountInput.value);
+    let newDate = dateInput.value;
+
+    if (
+      !newDescription ||
+      !categories.includes(newCategory) ||
+      !Number.isFinite(newAmount) ||
+      newAmount <= 0 ||
+      !newDate
+    ) {
+      alert("Please enter valid transaction details.");
+      return;
+    }
+
+    transaction.description = newDescription;
+    transaction.category = newCategory;
+    transaction.amount = newAmount;
+    transaction.date = newDate;
+
+    localStorage.setItem(
+      "businessTransactions",
+      JSON.stringify(transactions)
+    );
+
+    updateDashboard();
+
+    alert("Transaction updated successfully!");
+  };
+
+  let cancelButton = document.createElement("button");
+  cancelButton.textContent = "Cancel";
+  cancelButton.style.background = "#64748b";
+  cancelButton.style.color = "white";
+
+  cancelButton.onclick = function () {
+    updateDashboard();
+  };
+
+  buttonGroup.appendChild(saveButton);
+  buttonGroup.appendChild(cancelButton);
+
+  editor.appendChild(buttonGroup);
+
+  editorCell.appendChild(editor);
+  row.appendChild(editorCell);
 };
     
 let deleteButton = document.createElement("button");
